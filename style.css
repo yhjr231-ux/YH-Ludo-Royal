@@ -877,10 +877,15 @@
     height: 190px;
     object-fit: contain;
     filter: drop-shadow(0 0 22px rgba(232,189,98,.35));
-    animation: splashAppear .9s ease both;
+    animation: splashAppear .9s ease both, logoFloat 2.5s ease-in-out 0.9s infinite;
     transition: transform 1s cubic-bezier(.2,.8,.2,1);
+    position: relative;
+    left: 15px;
 }
-
+@keyframes logoFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
 .splash-title {
     margin-top: 12px;
     color: #f8d96b;
@@ -953,6 +958,36 @@
     from {
         opacity: 0;
         transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+/* ROYAL ENTER GAME BUTTON */
+.splash-enter-btn {
+    margin-top: 28px;
+    padding: 15px 45px;
+    border: 2px solid #ffe779;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #ffe779, #c89519);
+    color: #10213a;
+    font-family: 'Cairo', sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.35);
+    animation: royalButtonAppear 0.7s ease both;
+}
+
+.splash-enter-btn:active {
+    transform: scale(0.95);
+}
+
+@keyframes royalButtonAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
     }
     to {
         opacity: 1;
