@@ -342,8 +342,7 @@ function startBackgroundMusic() {
 
         const note = musicNotes[musicNoteIndex];
 
-        playTone(note, 0.32, 'triangle', 0.025);
-
+        playTone(note, 0.32, 'triangle', 0.045);
         musicNoteIndex =
             (musicNoteIndex + 1) % musicNotes.length;
 
