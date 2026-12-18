@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لعبة لودو - Ludo Classic Board</title>
+    <link rel="stylesheet" href="tailwind.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#133b6e">
+
+<meta name="mobile-web-app-capable" content="yes">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        
+</head>
+<body>
+
+    <div id="gameShell" class="game-shell hidden">
+        <!-- Top Bar: Green (Left) & Yellow (Right) -->
+        <div class="hud-row" dir="ltr">
+            <div id="dock-green" class="player-dock">
+                <span id="badge-green" class="team-badge hidden"></span>
+                <div class="dock-pin-box" id="icon-green"></div>
+                <div class="dice-slot" id="dice-slot-green"></div>
+            </div>
+
+            <div id="dock-yellow" class="player-dock">
+                <span id="badge-yellow" class="team-badge hidden"></span>
+                <div class="dice-slot" id="dice-slot-yellow"></div>
+                <div class="dock-pin-box" id="icon-yellow"></div>
+            </div>
+        </div>
+
+        <!-- Main Ludo 15x15 Board -->
+        <div class="board-frame">
+            <div id="boardGrid" class="board-grid"></div>
+
+            <!-- 4 Clean Corner Bases (No words or text) -->
+            <div class="corner-base base-green" id="base-green">
+                <div class="base-inner-box">
+                    <div class="base-ring ring-green"></div>
+                    <div class="base-ring ring-green"></div>
+                    <div class="base-ring ring-green"></div>
+                    <div class="base-ring ring-green"></div>
+                </div>
+            </div>
+
+            <div class="corner-base base-yellow" id="base-yellow">
+                <div class="base-inner-box">
+                    <div class="base-ring ring-yellow"></div>
+                    <div class="base-ring ring-yellow"></div>
+                    <div class="base-ring ring-yellow"></div>
+                    <div class="base-ring ring-yellow"></div>
+                </div>
+            </div>
+
+            <div class="corner-base base-red" id="base-red">
+                <div class="base-inner-box">
+                    <div class="base-ring ring-red"></div>
+                    <div class="base-ring ring-red"></div>
+                    <div class="base-ring ring-red"></div>
+                    <div class="base-ring ring-red"></div>
+                </div>
+            </div>
+
+            <div class="corner-base base-blue" id="base-blue">
+                <div class="base-inner-box">
+                    <div class="base-ring ring-blue"></div>
+                    <div class="base-ring ring-blue"></div>
+                    <div class="base-ring ring-blue"></div>
+                    <div class="base-ring ring-blue"></div>
+                </div>
+            </div>
+
+            <!-- Center 3x3 Colored Triangles -->
+            <div class="center-home">
+                <svg viewBox="0 0 100 100" class="w-full h-full block">
+                    <polygon points="0,0 50,50 0,100" fill="#0b6e0b" stroke="#000" stroke-width="1.5"/>
+                    <polygon points="0,0 100,0 50,50" fill="#f0df00" stroke="#000" stroke-width="1.5"/>
+                    <polygon points="100,0 100,100 50,50" fill="#1690e8" stroke="#000" stroke-width="1.5"/>
+                    <polygon points="0,100 100,100 50,50" fill="#e60000" stroke="#000" stroke-width="1.5"/>
+                </svg>
+            </div>
+
+            <!-- Interactive Pieces Layer -->
+            <div id="tokensLayer" class="tokens-layer"></div>
+        </div>
+
+        <!-- Bottom Bar: Red (Left), Reset Button (Center), Blue (Right) -->
+        <div class="hud-row" dir="ltr">
+            <div id="dock-red" class="player-dock active-turn">
+                <span id="badge-red" class="team-badge hidden"></span>
+                <div class="dock-pin-box" id="icon-red"></div>
+                <div class="dice-slot" id="dice-slot-red"></div>
+            </div>
+
+            <button class="center-reset-btn"
+        onclick="document.getElementById('exitConfirmModal').classList.remove('hidden')"
+        title="الخروج من اللعبة">
+    <span style="font-size: 30px; font-weight: 900; line-height: 1;">×</span>
+</button>
+
+
+            <div id="dock-blue" class="player-dock">
+                <span id="badge-blue" class="team-badge hidden"></span>
+                <div class="dice-slot" id="dice-slot-blue"></div>
+                <div class="dock-pin-box" id="icon-blue"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fullscreen Toggle Button (Fixed Top-Right) -->
+    <button id="fullscreenBtn" onclick="toggleFullscreen()" title="ملء الشاشة"
+            class="fixed top-3 right-3 z-[60] w-10 h-10 rounded-xl bg-[#0c2342]/85 border-2 border-[#ffd700]/80 text-[#ffd700] flex items-center justify-center shadow-lg backdrop-blur-md hover:scale-105 active:scale-95 transition">
+        <svg id="fsIconEnter" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
+        <svg id="fsIconExit" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+        </svg>
+    </button>
+
+<!-- YH LUDO SPLASH SCREEN -->
+<div id="splashScreen">
+    <div class="splash-content">
+        <img src="Designer (1).png" alt="YH Ludo Logo" class="splash-logo">
+
+        <h1 class="splash-title">YH LUDO ROYAL</h1>
+        <p class="splash-subtitle">PLAY LIKE A KING</p>
+
+        <div class="splash-loader">
+            <div class="splash-loader-track">
+                <div id="splashProgress"></div>
+            </div>
+
+            <div class="splash-loading-text">
+                <span id="splashStatus">جاري تجهيز اللعبة...</span>
+                <span id="splashPercent">0%</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+    
+<!-- ROYAL HOME SCREEN -->
+<div id="setupModal" class="royal-home">
+
+    <div class="royal-glow glow-one"></div>
+    <div class="royal-glow glow-two"></div>
+    <div class="royal-pattern"></div>
+
+    <!-- Logo -->
+    <div class="royal-logo">
+        <img src="Designer (1).png"
+             alt="Ludo Royal"
+             onerror="this.style.display='none'; document.getElementById('fallbackLogo').classList.remove('hidden');">
+
+        <div id="fallbackLogo" class="hidden">
+            <span>👑</span>
+            <div>
+                <strong>LUDO ROYAL</strong>
+                <small>YH LUDO ROYAL</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Heading -->
+    <main class="royal-content">
+
+        <div class="royal-crown">♛</div>
+
+        <div class="royal-edition">
+            <span></span>
+            THE ROYAL EDITION
+            <span></span>
+        </div>
+
+        <h1 class="royal-title">YH LUDO ROYAL</h1>
+        <p class="royal-subtitle">المتعة تبدأ من هنا</p>
+
+        <div class="royal-colors">
+            <span class="royal-dot green"></span>
+            <span class="royal-dot yellow"></span>
+            <span class="royal-dot red"></span>
+            <span class="royal-dot blue"></span>
+        </div>
+
+        <!-- Settings -->
+        <div class="royal-settings">
+
+            <!-- Game Type -->
+            <section class="royal-section">
+                <div class="royal-section-title">
+                    <span>01</span>
+                    <label>نوع اللعب</label>
+                </div>
+
+                <div class="royal-options two-columns">
+                    <button id="btn-type-ai"
+                            onclick="selectSetupType('ai')"
+                            class="royal-option selected">
+                        <span class="option-icon">🤖</span>
+                        <span>ضد الكمبيوتر</span>
+                    </button>
+
+                    <button id="btn-type-local"
+                            onclick="selectSetupType('local')"
+                            class="royal-option">
+                        <span class="option-icon">👥</span>
+                        <span>مع الأصدقاء</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Player Count -->
+            <section class="royal-section">
+                <div class="royal-section-title">
+                    <span>02</span>
+                    <label>عدد اللاعبين</label>
+                </div>
+
+                <div class="royal-options two-columns">
+
+                    <button id="btn-count-2"
+                            onclick="selectSetupCount(2)"
+                            class="royal-option">
+                        <span class="option-icon">⚔️</span>
+                        <span>لاعبان (2)</span>
+                    </button>
+
+                    <button id="btn-count-3"
+                            onclick="selectSetupCount(3)"
+                            class="royal-option">
+                        <span class="option-icon">🎯</span>
+                        <span>3 لاعبين</span>
+                    </button>
+
+                    <button id="btn-count-4"
+                            onclick="selectSetupCount(4)"
+                            class="royal-option selected">
+                        <span class="option-icon">👑</span>
+                        <span>4 لاعبين (فردي)</span>
+                    </button>
+
+                    <button id="btn-count-team"
+                            onclick="selectSetupCount('team')"
+                            class="royal-option">
+                        <span class="option-icon">🤝</span>
+                        <span>فرق (2 ضد 2)</span>
+                    </button>
+
+                </div>
+            </section>
+
+            <!-- Game Mode -->
+            <section class="royal-section">
+                <div class="royal-section-title">
+                    <span>03</span>
+                    <label>نظام اللعب</label>
+                </div>
+
+                <div class="royal-options two-columns">
+
+                    <button id="btn-mode-classic"
+                            onclick="selectSetupMode('classic')"
+                            class="royal-option selected">
+                        <span class="option-icon">🎲</span>
+                        <span>كلاسيك (4 قطع)</span>
+                    </button>
+
+                    <button id="btn-mode-quick"
+                            onclick="selectSetupMode('quick')"
+                            class="royal-option">
+                        <span class="option-icon">⚡</span>
+                        <span>سريع (قطعة واحدة)</span>
+                    </button>
+
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Start -->
+        <button onclick="startNewGame()" class="royal-start">
+            <span>🎮</span>
+            ابدأ اللعب الآن
+            <span>➜</span>
+        </button>
+
+        <div class="royal-footer">
+            <span>✦</span>
+            YH LUDO · PLAY LIKE A KING
+            <span>✦</span>
+        </div>
+
+    </main>
+</div>
+
+<!-- Royal Victory Modal -->
+<div id="winModal"
+     class="hidden fixed inset-0 z-50 bg-[#030b18]/90 backdrop-blur-md flex items-center justify-center p-4">
+
+    <div class="relative w-full max-w-sm max-h-[90vh] overflow-y-auto
+                bg-gradient-to-b from-[#173b65] to-[#07182e]
+                border-2 border-[#d9b64e] rounded-3xl
+                p-5 text-center text-white shadow-2xl">
+
+        <!-- الزخرفة العلوية -->
+        <div class="text-[#f8d96b] text-sm tracking-[5px] mb-2">
+            ✦ YH LUDO · ROYAL EDITION ✦
+        </div>
+
+        <div class="text-6xl mb-2">👑</div>
+
+        <h2 class="text-3xl font-black text-[#ffdf72] mb-2">
+            VICTORY
+        </h2>
+
+        <div class="text-white/70 text-sm mb-4">
+            انتهت المباراة!
+        </div>
+
+        <!-- الفائز -->
+        <div class="bg-[#0a203b]/90 border border-[#d9b64e]/60 rounded-2xl p-4 mb-4">
+
+            <div id="winnerIcon"
+                 class="w-24 h-20 mx-auto mb-2 flex items-center justify-center gap-2">
+            </div>
+
+            <div id="winnerTitle"
+                 class="text-xl font-black text-[#ffdf72]">
+                🏆 الفائز!
+            </div>
+
+            <div class="text-xs text-white/60 mt-2">
+                يستحق لقب بطل الجولة
+            </div>
+
+        </div>
+
+        <!-- جدول الترتيب -->
+        <div class="text-right mb-2">
+            <h3 class="text-[#ffdf72] font-extrabold text-lg">
+                🏆 الترتيب النهائي
+            </h3>
+        </div>
+
+        <div id="winnerRanking" class="flex flex-col gap-2 mb-5">
+        </div>
+<div class="mt-4 mb-4 p-3 rounded-xl border-2 border-[#d6a832]
+            bg-gradient-to-r from-[#30220a] via-[#59400c] to-[#30220a]
+            shadow-lg shadow-yellow-500/10">
+
+    <div class="flex items-center justify-center gap-2 mb-2">
+        <span class="text-xl">⚠️</span>
+        <span class="font-black text-[#ffdf72] text-sm">
+            ملحوظة مهمة
+        </span>
+        <span class="text-xl">⚠️</span>
+    </div>
+
+    <p class="text-white text-xs font-bold leading-7 text-center">
+        لو محمد الفار هو اللي كسب، يبقى كان بيغش في اللعبة،
+        ومتخليهوش يلعب تاني! 😂
+    </p>
+
+</div>
+        <!-- إعادة اللعب -->
+        <button onclick="openSetupModal()"
+                class="w-full py-3 rounded-xl font-extrabold
+                       bg-gradient-to-b from-[#ffe779] to-[#c89519]
+                       text-[#10213a] shadow-lg
+                       hover:brightness-110 active:scale-95 transition">
+            🎮 لعب مرة أخرى
+        </button>
+
+        <div class="text-[10px] text-[#d9b64e]/70 mt-4 tracking-widest">
+            PLAY LIKE A KING
+        </div>
+
+    </div>
+</div>
+
+
+<!-- Exit Confirmation Modal -->
+<div id="exitConfirmModal"
+     class="hidden fixed inset-0 z-[70] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+
+    <div class="bg-[#133868] border-2 border-[#ffd700] rounded-2xl w-full max-w-sm p-6 text-center text-white shadow-2xl">
+
+        <div class="text-5xl mb-4">😂</div>
+
+        <h2 class="text-xl font-extrabold text-[#ffd700] mb-3">
+            متطلعش من اللعبة يا محمد يا فار!
+        </h2>
+
+        <p class="text-white/90 font-bold leading-relaxed mb-6">
+            وبطل غش، بيقولك يوسف مش كل ما تخسر تطلع!
+        </p>
+
+        <div class="flex gap-3">
+
+            <button
+                onclick="exitGameToHome()"
+                class="flex-1 py-3 rounded-xl font-extrabold bg-gradient-to-b from-red-500 to-red-700 text-white shadow-lg">
+                خروج
+            </button>
+
+            <button
+                onclick="document.getElementById('exitConfirmModal').classList.add('hidden')"
+                class="flex-1 py-3 rounded-xl font-extrabold bg-gradient-to-b from-gray-200 to-gray-400 text-[#0c2342] shadow-lg">
+                إلغاء
+            </button>
+
+        </div>
+    </div>
+</div>
+    
+    </div>
+
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+            .then(() => console.log("YH LUDO PWA: Offline Ready"))
+            .catch(error => console.error("PWA Error:", error));
+    });
+}
+</script>
+
+    <script src="script.js"></script>
+</body>
+</html>
