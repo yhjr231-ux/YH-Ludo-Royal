@@ -1,4 +1,4 @@
-const CACHE_NAME = "yh-ludo-royal-v2";
+const CACHE_NAME = "yh-ludo-royal-v3";
 
 const ASSETS = [
   "./",
@@ -7,6 +7,8 @@ const ASSETS = [
   "./script.js",
   "./tailwind.css",
   "./icon.png",
+  "./icon-192.png",
+  "./icon-512.png",
   "./Designer (1).png",
   "./manifest.json",
   "./cairo-600.ttf",
