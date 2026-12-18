@@ -325,30 +325,39 @@ const musicNotes = [
     330, 392, 494, 392
 ];
 
-function startBackgroundMusic() {
+async function startBackgroundMusic() {
     if (musicPlaying) return;
 
-    musicPlaying = true;
-    musicNoteIndex = 0;
+    try {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
 
-    if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') {
+            await audioCtx.resume();
+        }
+
+        if (audioCtx.state !== 'running') return;
+
+        musicPlaying = true;
+        musicNoteIndex = 0;
+
+        musicTimer = setInterval(() => {
+            if (!musicPlaying) return;
+
+            const note = musicNotes[musicNoteIndex];
+
+            playTone(note, 0.32, 'triangle', 0.10);
+
+            musicNoteIndex =
+                (musicNoteIndex + 1) % musicNotes.length;
+
+        }, 380);
+
+    } catch (e) {
+        console.log('Music playback blocked:', e);
     }
-
-    audioCtx.resume();
-
-    musicTimer = setInterval(() => {
-        if (!musicPlaying || document.hidden) return;
-
-        const note = musicNotes[musicNoteIndex];
-
-        playTone(note, 0.32, 'triangle', 0.045);
-        musicNoteIndex =
-            (musicNoteIndex + 1) % musicNotes.length;
-
-    }, 380);
 }
-
 function stopBackgroundMusic() {
     musicPlaying = false;
 
@@ -358,26 +367,10 @@ function stopBackgroundMusic() {
     }
 }
 
-document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-        stopBackgroundMusic();
-        return;
-    }
-
-    const shell = document.getElementById("gameShell");
-
-    if (
-        shell &&
-        !shell.classList.contains("hidden") &&
-        gameState.phase !== "OVER"
-    ) {
-        startBackgroundMusic();
-    }
-});
         function playTone(freq, duration, type = 'sine', vol = 0.08) {
             try {
                 if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                if (audioCtx.state === 'suspended') audioCtx.resume();
+                
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
                 osc.type = type;
@@ -586,7 +579,7 @@ if (group && group.length > 1) {
     const centerX = (cellRect.left - boardRect.left) + (cellRect.width / 2);
 
 // وضع القطعة في النصف السفلي من الخلية
-const centerY = (cellRect.top - boardRect.top) + (cellRect.height * 0.58);
+const centerY = (cellRect.top - boardRect.top) + (cellRect.height * 0.15);
 
 leftPct = (centerX / boardRect.width) * 100;
 topPct = (centerY / boardRect.height) * 100;
@@ -1311,7 +1304,7 @@ if (remainingPlayers.length <= 1) {
             }, 250);
         };
         function exitGameToHome() {
-            stopBackgroundMusic();
+            
     document.getElementById('exitConfirmModal').classList.add('hidden');
     document.getElementById('winModal').classList.add('hidden');
 
@@ -1343,18 +1336,69 @@ window.addEventListener("load", () => {
             percent.textContent = value + "%";
 
             if (value >= 100) {
-                clearInterval(timer);
-                status.textContent = "اللعبة جاهزة!";
-startBackgroundMusic();
-                setTimeout(() => {
-                    splash.classList.add("splash-hidden");
+    clearInterval(timer);
 
-                    setTimeout(() => {
-                        splash.remove();
-                    }, 750);
-                }, 350);
-            }
+    status.textContent = "اللعبة جاهزة!";
+    document.getElementById("splashPercent").textContent = "100%";
+
+    document.getElementById("enterGameBtn").classList.remove("hidden");
+}
         }, 35);
 
     }, 2000);
+});
+async function enterRoyalGame() {
+    const btn = document.getElementById("enterGameBtn");
+
+    btn.disabled = true;
+    btn.textContent = "جاري الدخول...";
+
+    try {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        if (audioCtx.state === "suspended") {
+            await audioCtx.resume();
+        }
+
+        startBackgroundMusic();
+
+        const splash = document.getElementById("splashScreen");
+        splash.classList.add("splash-hidden");
+
+        setTimeout(() => {
+            splash.remove();
+        }, 750);
+
+    } catch (error) {
+        console.error("Enter game error:", error);
+        btn.disabled = false;
+        btn.textContent = "👑 ادخل اللعبة";
+    }
+}
+let royalWindowActive = true;
+
+window.addEventListener("blur", () => {
+    royalWindowActive = false;
+
+    if (audioCtx && audioCtx.state === "running") {
+        audioCtx.suspend();
+    }
+});
+
+window.addEventListener("focus", async () => {
+    royalWindowActive = true;
+
+    if (
+        musicPlaying &&
+        audioCtx &&
+        audioCtx.state === "suspended"
+    ) {
+        try {
+            await audioCtx.resume();
+        } catch (e) {
+            console.log("Music resume error:", e);
+        }
+    }
 });
