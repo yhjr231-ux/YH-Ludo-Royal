@@ -282,10 +282,52 @@
                 </div>
             </section>
 
+<!-- Player Color -->
+<section id="playerColorSection" class="royal-section">
+    <div class="royal-section-title">
+        <span>03</span>
+        <label>اختر لونك</label>
+    </div>
+
+    <div class="royal-options two-columns">
+
+        
+<button id="btn-color-red"
+        onclick="selectPlayerColor('red')"
+        class="royal-option selected">
+    <span class="option-icon" id="color-piece-red"></span>
+    <span>الأحمر</span>
+</button>
+
+<button id="btn-color-green"
+        onclick="selectPlayerColor('green')"
+        class="royal-option">
+    <span class="option-icon" id="color-piece-green"></span>
+    <span>الأخضر</span>
+</button>
+
+<button id="btn-color-yellow"
+        onclick="selectPlayerColor('yellow')"
+        class="royal-option">
+    <span class="option-icon" id="color-piece-yellow"></span>
+    <span>الأصفر</span>
+</button>
+
+<button id="btn-color-blue"
+        onclick="selectPlayerColor('blue')"
+        class="royal-option">
+    <span class="option-icon" id="color-piece-blue"></span>
+    <span>الأزرق</span>
+</button>
+
+
+    </div>
+</section>
+
             <!-- Game Mode -->
             <section class="royal-section">
                 <div class="royal-section-title">
-                    <span>03</span>
+                    <span>04</span>
                     <label>نظام اللعب</label>
                 </div>
 
@@ -306,16 +348,94 @@
                     </button>
 
                 </div>
+                
             </section>
 
-        </div>
+<!-- Contact Section -->
+<section class="royal-section royal-contact-section">
 
-        <!-- Start -->
-        <button onclick="startNewGame()" class="royal-start">
-            <span>🎮</span>
-            ابدأ اللعب الآن
-            <span>➜</span>
-        </button>
+    <div class="royal-section-title">
+        <span>05</span>
+        <label>تواصل معنا</label>
+    </div>
+
+    <div class="royal-contact-links">
+
+        <a href="https://wa.me/201033791519"
+           target="_blank" rel="noopener noreferrer"
+           aria-label="WhatsApp"
+           class="royal-contact-link">
+            
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="4" y="4" width="92" height="92" rx="18" fill="#00C853"/>
+
+    <path
+        d="M50 19
+           C33 19 20 32 20 49
+           C20 57 23 64 29 69
+           L26 81
+           L40 76
+           C43 78 47 79 50 79
+           C67 79 80 66 80 49
+           C80 32 67 19 50 19Z"
+        fill="none"
+        stroke="white"
+        stroke-width="5"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+    <path
+        d="M39 38
+           C37 40 37 44 39 48
+           C42 55 48 61 55 64
+           C59 66 63 66 65 63
+           L67 59
+           L59 55
+           L55 59
+           C50 57 45 52 43 47
+           L46 43
+           L42 36Z"
+        fill="white"/>
+</svg>
+<span>واتساب</span>
+        </a>
+
+        <a href="https://t.me/YoussefHager"
+           target="_blank" rel="noopener noreferrer"
+           aria-label="Telegram"
+           class="royal-contact-link">
+            <svg viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="21" fill="#229ED9"/>
+                <path fill="#fff" d="M35.8 13.5 31.6 34c-.3 1.4-1.1 1.8-2.2 1.1l-6.1-4.5-3 2.9c-.3.3-.6.6-1.2.6l.4-6.2 11.3-10.2c.5-.4-.1-.7-.7-.3L16.2 26l-6-1.9c-1.3-.4-1.3-1.3.3-1.9l23.4-9c1.1-.4 2.1.3 1.9 1.3z"/>
+            </svg>
+            <span>تليجرام</span>
+        </a>
+
+        <a href="mailto:yhjr231@gmail.com"
+           aria-label="Gmail"
+           class="royal-contact-link">
+            <svg viewBox="0 0 48 48">
+                <path fill="#4285F4" d="M6 12v24h7V19z"/>
+                <path fill="#34A853" d="M35 19v17h7V12z"/>
+                <path fill="#EA4335" d="M6 12l18 14 18-14-5-4-13 10L11 8z"/>
+                <path fill="#C5221F" d="M6 12l7 7v-7l-7-4z"/>
+                <path fill="#FBBC04" d="M42 12l-7 7v-7l7-4z"/>
+            </svg>
+            <span>Gmail</span>
+        </a>
+
+    </div>
+</section>
+
+        </div>
+       
+
+<!-- Start -->
+<button onclick="startNewGame()" class="royal-start">
+    <span>🎮</span>
+    ابدأ اللعب الآن
+    <span>➜</span>
+</button>
 
         <div class="royal-footer">
             <span>✦</span>
@@ -324,6 +444,114 @@
         </div>
 
     </main>
+</div>
+
+<!-- Contact Modal -->
+<div id="contactModal"
+     class="hidden fixed inset-0 z-[80] bg-[#030b18]/90 backdrop-blur-md flex items-center justify-center p-4">
+
+    <div class="w-full max-w-sm bg-gradient-to-b from-[#173b65] to-[#07182e]
+                border-2 border-[#d9b64e] rounded-3xl p-6 text-center text-white shadow-2xl">
+
+        <div class="text-4xl mb-3">👑</div>
+
+        <h2 class="text-2xl font-black text-[#ffdf72] mb-2">
+            تواصل معنا
+        </h2>
+
+        <p class="text-white/70 text-sm mb-6">
+            يسعدنا تواصلك معنا
+        </p>
+
+        <div class="flex justify-center items-center gap-5">
+           
+<a href="https://wa.me/201033791519"
+   class="royal-contact-link"
+   target="_blank"
+   rel="noopener noreferrer"
+   aria-label="تواصل معنا عبر واتساب">
+
+   
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <!-- المربع الأخضر -->
+    <rect x="4" y="4" width="92" height="92" rx="17" fill="#00C853"/>
+
+    <!-- فقاعة المحادثة البيضاء -->
+    <path
+        d="M50 20
+           C32 20 19 33 19 49
+           C19 57 22 64 27 69
+           L24 81
+           L39 76
+           C43 78 47 79 51 79
+           C68 79 81 66 81 49
+           C81 33 68 20 50 20 Z"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="4.2"
+        stroke-linejoin="round"
+    />
+
+    <!-- سماعة الهاتف -->
+    <path
+        d="M39 39
+           C37 41 37 45 39 49
+           C43 57 49 63 57 66
+           C61 68 65 67 67 64
+           L68 60
+           C68 59 67 58 66 58
+           L59 55
+           C58 54 57 55 56 56
+           L53 59
+           C48 57 44 53 42 48
+           L45 45
+           C46 44 46 43 45 42
+           L42 37
+           C41 36 40 37 39 39 Z"
+        fill="#FFFFFF"
+    />
+</svg> 
+</a>
+
+            <!-- Telegram -->
+            <a href="https://t.me/YoussefHager"
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Telegram"
+               class="w-16 h-16 rounded-2xl bg-white/10 border border-white/20
+                      flex items-center justify-center hover:scale-110 transition">
+
+                <svg viewBox="0 0 48 48" width="38" height="38">
+                    <circle cx="24" cy="24" r="21" fill="#229ED9"/>
+                    <path fill="#fff" d="M35.8 13.5 31.6 34c-.3 1.4-1.1 1.8-2.2 1.1l-6.1-4.5-3 2.9c-.3.3-.6.6-1.2.6l.4-6.2 11.3-10.2c.5-.4-.1-.7-.7-.3L16.2 26l-6-1.9c-1.3-.4-1.3-1.3.3-1.9l23.4-9c1.1-.4 2.1.3 1.9 1.3z"/>
+                </svg>
+            </a>
+
+            <!-- Gmail -->
+            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=yhjr231@gmail.com"
+               target="_blank" rel="noopener noreferrer"
+               aria-label="Gmail"
+               class="w-16 h-16 rounded-2xl bg-white/10 border border-white/20
+                      flex items-center justify-center hover:scale-110 transition">
+
+                <svg viewBox="0 0 48 48" width="38" height="38">
+                    <path fill="#4285F4" d="M6 12v24h7V19z"/>
+                    <path fill="#34A853" d="M35 19v17h7V12z"/>
+                    <path fill="#EA4335" d="M6 12l18 14 18-14-5-4-13 10L11 8z"/>
+                    <path fill="#C5221F" d="M6 12l7 7v-7l-7-4z"/>
+                    <path fill="#FBBC04" d="M42 12l-7 7v-7l7-4z"/>
+                </svg>
+            </a>
+
+        </div>
+
+        <button onclick="closeContactModal()"
+                class="w-full mt-7 py-3 rounded-xl font-extrabold
+                       bg-gradient-to-b from-[#ffe779] to-[#c89519]
+                       text-[#10213a] shadow-lg">
+            إغلاق
+        </button>
+
+    </div>
 </div>
 
 <!-- Royal Victory Modal -->

@@ -6,17 +6,43 @@
             blue:   { fill: '#1690e8', highlight: '#70c4ff' }
         };
 
-        function getPinSVG(color, sizeClass = "w-full h-full") {
-            const c = PIN_COLORS[color];
-            return `
-                <svg viewBox="0 0 40 54" class="${sizeClass} block">
-                    <path d="M20 2 C9.5 2 2 9.5 2 19.5 C2 31.5 20 51 20 51 C20 51 38 31.5 38 19.5 C38 9.5 30.5 2 20 2 Z"
-                          fill="#e6e6e6" stroke="#111111" stroke-width="2.4" stroke-linejoin="round"/>
-                    <circle cx="20" cy="19.5" r="10.5" fill="${c.fill}" stroke="#111111" stroke-width="1.8"/>
-                    <ellipse cx="16.5" cy="15.5" rx="3.2" ry="2" transform="rotate(-30 16.5 15.5)" fill="${c.highlight}" opacity="0.8"/>
-                </svg>
-            `;
-        }
+        
+function getPinSVG(color, sizeClass = "") {
+    const c = PIN_COLORS[color];
+
+    if (!c) return "";
+
+    return `
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 40 54"
+            width="100%"
+            height="100%"
+            style="display:block; width:100%; height:100%; overflow:visible;"
+        >
+            <path
+                d="M20 2 C9.5 2 2 9.5 2 19.5 C2 31.5 20 51 20 51 C20 51 38 31.5 38 19.5 C38 9.5 30.5 2 20 2 Z"
+                fill="#e6e6e6"
+                stroke="#111111"
+                stroke-width="2.4"
+                stroke-linejoin="round"
+            />
+            <circle
+                cx="20" cy="19.5" r="10.5"
+                fill="${c.fill}"
+                stroke="#111111"
+                stroke-width="1.8"
+            />
+            <ellipse
+                cx="16.5" cy="15.5" rx="3.2" ry="2"
+                transform="rotate(-30 16.5 15.5)"
+                fill="${c.highlight}"
+                opacity="0.8"
+            />
+        </svg>
+    `;
+}
+
 
         // Inject dock pin icons
         ['green', 'yellow', 'red', 'blue'].forEach(c => {
@@ -233,7 +259,12 @@
 }
 
         // Game Setup & State
-        let setupConfig = { type: 'ai', count: 4, mode: 'classic' };
+        let setupConfig = {
+    type: 'ai',
+    count: 4,
+    mode: 'classic',
+    playerColor: 'red'
+};
         let gameState = {
             activeColors: ['red', 'green', 'yellow', 'blue'],
             aiColors: new Set(['green', 'yellow', 'blue']),
@@ -276,15 +307,45 @@ function isTeamCompleted(team) {
             gameState.tokens[color].filter(t => t.step === 56).length >= requiredToWin
         );
 }
-        function selectSetupType(t) {
-            setupConfig.type = t;
-            document.getElementById('btn-type-ai').className = t === 'ai'
-                ? 'py-3 rounded-2xl text-sm font-bold bg-[#d4af37] text-[#0c2342] border border-[#fff3a8] shadow-lg transition hover:scale-[1.02]'
-                : 'py-3 rounded-2xl text-sm font-bold bg-[#0c2342]/65 backdrop-blur-sm text-white border border-white/25 hover:border-[#ffd700]/60 transition hover:scale-[1.02]';
-            document.getElementById('btn-type-local').className = t === 'local'
-                ? 'py-3 rounded-2xl text-sm font-bold bg-[#d4af37] text-[#0c2342] border border-[#fff3a8] shadow-lg transition hover:scale-[1.02]'
-                : 'py-3 rounded-2xl text-sm font-bold bg-[#0c2342]/65 backdrop-blur-sm text-white border border-white/25 hover:border-[#ffd700]/60 transition hover:scale-[1.02]';
+        
+function selectSetupType(t) {
+    setupConfig.type = t;
+
+    document.getElementById('btn-type-ai').className = t === 'ai'
+        ? 'py-3 rounded-2xl text-sm font-bold bg-[#d4af37] text-[#0c2342] border border-[#fff3a8] shadow-lg transition hover:scale-[1.02]'
+        : 'py-3 rounded-2xl text-sm font-bold bg-[#0c2342]/65 backdrop-blur-sm text-white border border-white/25 hover:border-[#ffd700]/60 transition hover:scale-[1.02]';
+
+    document.getElementById('btn-type-local').className = t === 'local'
+        ? 'py-3 rounded-2xl text-sm font-bold bg-[#d4af37] text-[#0c2342] border border-[#fff3a8] shadow-lg transition hover:scale-[1.02]'
+        : 'py-3 rounded-2xl text-sm font-bold bg-[#0c2342]/65 backdrop-blur-sm text-white border border-white/25 hover:border-[#ffd700]/60 transition hover:scale-[1.02]';
+
+    // إظهار اختيار اللون ضد الكمبيوتر فقط
+    const colorSection = document.getElementById('playerColorSection');
+
+    if (colorSection) {
+        colorSection.classList.toggle('hidden', t !== 'ai');
+    }
+}
+
+
+function selectPlayerColor(color) {
+    setupConfig.playerColor = color;
+
+    const colors = ['red', 'green', 'yellow', 'blue'];
+
+    colors.forEach(c => {
+        const btn = document.getElementById(`btn-color-${c}`);
+        const piece = document.getElementById(`color-piece-${c}`);
+
+        if (piece) {
+            piece.innerHTML = getPinSVG(c);
         }
+
+        if (btn) {
+            btn.classList.toggle('selected', c === color);
+        }
+    });
+}
 
         function selectSetupCount(c) {
             setupConfig.count = c;
@@ -305,11 +366,29 @@ function isTeamCompleted(team) {
                 : 'py-3 rounded-2xl text-sm font-bold bg-[#0c2342]/65 backdrop-blur-sm text-white border border-white/25 hover:border-[#ffd700]/60 transition hover:scale-[1.02]';
         }
 
-        function openSetupModal() {
-            document.getElementById('winModal').classList.add('hidden');
-            document.getElementById('gameShell').classList.add('hidden');
-            document.getElementById('setupModal').classList.remove('hidden');
+       
+function openSetupModal() {
+    document.getElementById('winModal').classList.add('hidden');
+    document.getElementById('gameShell').classList.add('hidden');
+    document.getElementById('setupModal').classList.remove('hidden');
+
+    // عرض قطع اللودو الحقيقية في اختيار اللون
+    ['red', 'green', 'yellow', 'blue'].forEach(color => {
+        const piece = document.getElementById(`color-piece-${color}`);
+
+        if (piece) {
+            piece.innerHTML = getPinSVG(color);
         }
+    });
+
+    // إظهار اختيار اللون حسب نوع اللعب
+    const colorSection = document.getElementById('playerColorSection');
+
+    if (colorSection) {
+        colorSection.classList.toggle('hidden', setupConfig.type !== 'ai');
+    }
+}
+
 
         // Sound Synthesizer (Web Audio API)
         let audioCtx = null;
@@ -367,6 +446,31 @@ function stopBackgroundMusic() {
     }
 }
 
+function playVictorySound() {
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+
+    const melody = [
+        [523.25, 0.00, 0.22],
+        [659.25, 0.18, 0.22],
+        [783.99, 0.36, 0.28],
+        [1046.50, 0.62, 0.55],
+        [783.99, 1.05, 0.20],
+        [1046.50, 1.25, 0.75]
+    ];
+
+    melody.forEach(([frequency, delay, duration]) => {
+        setTimeout(() => {
+            playTone(frequency, duration, 'triangle', 0.13);
+        }, delay * 1000);
+    });
+}
+
         function playTone(freq, duration, type = 'sine', vol = 0.08) {
             try {
                 if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -422,14 +526,21 @@ function stopBackgroundMusic() {
                 }
             });
 
-            gameState.aiColors.clear();
-            if (setupConfig.type === 'ai') {
-                gameState.activeColors.forEach(c => {
-                    if (c !== 'red') gameState.aiColors.add(c);
-                });
-            }
+            
+gameState.aiColors.clear();
 
-            gameState.turnIndex = 0;
+if (setupConfig.type === 'ai') {
+    gameState.activeColors.forEach(c => {
+        if (c !== setupConfig.playerColor) {
+            gameState.aiColors.add(c);
+        }
+    });
+}
+
+
+            gameState.turnIndex = setupConfig.type === 'ai'
+    ? gameState.activeColors.indexOf(setupConfig.playerColor)
+    : 0;
             gameState.phase = 'ROLL';
             gameState.consecutiveSixes = 0;
             gameState.tokens = {};
@@ -1012,10 +1123,12 @@ if (remainingPlayers.length <= 1) {
             }
 
             if (gameEnded) {
-                gameState.phase = 'OVER';
-                document.getElementById('winModal').classList.remove('hidden');
-                return;
-            }
+    gameState.phase = 'OVER';
+    stopBackgroundMusic();
+    playVictorySound();
+    document.getElementById('winModal').classList.remove('hidden');
+    return;
+}
 
             if (
     bonusTurn &&
@@ -1402,3 +1515,13 @@ window.addEventListener("focus", async () => {
         }
     }
 });
+selectPlayerColor(setupConfig.playerColor);
+
+// Contact Modal Controls
+function openContactModal() {
+    document.getElementById('contactModal').classList.remove('hidden');
+}
+
+function closeContactModal() {
+    document.getElementById('contactModal').classList.add('hidden');
+}
