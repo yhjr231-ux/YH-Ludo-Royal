@@ -821,29 +821,38 @@ topPct += (offsetY * cellRect.height / boardRect.height) * 100;
                 updateTurnUI();
             }
         }
+const diceHistory = {
+    red:    { rollsSinceSix: 0, lastRoll: null },
+    green:  { rollsSinceSix: 0, lastRoll: null },
+    yellow: { rollsSinceSix: 0, lastRoll: null },
+    blue:   { rollsSinceSix: 0, lastRoll: null }
+};
+function generateBalancedDiceRoll(color) {
+    const history = diceHistory[color];
 
-        function generateBalancedDiceRoll() {
-            const pool = [1, 2, 3, 4, 5, 6];
-            if (gameState.consecutiveSixes >= 2) {
-                const nonSix = [1, 2, 3, 4, 5];
-                return nonSix[Math.floor(Math.random() * nonSix.length)];
-            }
-            if (typeof window.crypto !== 'undefined' && window.crypto.getRandomValues) {
-                const arr = new Uint32Array(1);
-                const maxUnbiased = Math.floor(0xFFFFFFFF / 6) * 6;
-                let val = 0;
-                do {
-                    window.crypto.getRandomValues(arr);
-                    val = arr[0];
-                } while (val >= maxUnbiased);
-                return pool[val % 6];
-            }
-            return pool[Math.floor(Math.random() * pool.length)];
+    const weights = [10, 10, 10, 10, 10, 10];
+       if (color === 'yellow') {
+        weights[5] = 7;
+    }
+ const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+    let random = Math.random() * totalWeight;
+  let roll = 1;
+
+    for (let i = 0; i < weights.length; i++) {
+        random -= weights[i];
+
+        if (random <= 0) {
+            roll = i + 1;
+            break;
         }
+    }
+  return roll;
+}
+        
 
         function finalizeDiceRoll() {
             const currentColor = gameState.activeColors[gameState.turnIndex];
-            const roll = generateBalancedDiceRoll();
+            const roll = generateBalancedDiceRoll(currentColor);
             gameState.diceValue = roll;
             renderDiceFace(roll);
             playTone(roll === 6 ? 660 : 440, 0.14, 'sine');
