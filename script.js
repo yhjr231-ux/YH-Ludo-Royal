@@ -543,6 +543,10 @@ if (setupConfig.type === 'ai') {
     : 0;
             gameState.phase = 'ROLL';
             gameState.consecutiveSixes = 0;
+                     Object.values(diceHistory).forEach(history => {
+                history.rollsSinceSix = 0;
+                history.lastRoll = null;
+            });
             gameState.tokens = {};
 
             ['red', 'green', 'yellow', 'blue'].forEach(color => {
@@ -834,6 +838,20 @@ function generateBalancedDiceRoll(color) {
        if (color === 'yellow') {
         weights[5] = 7;
     }
+            if (history.lastRoll === 6) {
+    weights[5] *= 0.55;
+}
+ if (history.rollsSinceSix >= 5) {
+    const pityBonus = Math.min(
+        (history.rollsSinceSix - 4) * 1.5,
+        9
+    );
+
+    weights[5] += pityBonus;
+}
+             if (gameState.consecutiveSixes >= 2) {
+                weights[5] = 0;
+            }
  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
     let random = Math.random() * totalWeight;
   let roll = 1;
@@ -846,6 +864,13 @@ function generateBalancedDiceRoll(color) {
             break;
         }
     }
+             if (roll === 6) {
+                history.rollsSinceSix = 0;
+            } else {
+                history.rollsSinceSix++;
+            }
+
+            history.lastRoll = roll;
   return roll;
 }
         
