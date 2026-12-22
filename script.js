@@ -838,6 +838,9 @@ function generateBalancedDiceRoll(color) {
        if (color === 'yellow') {
         weights[5] = 7;
     }
+             if (color === 'green') {
+                weights[5] = 11;
+            }
             if (history.lastRoll === 6) {
     weights[5] *= 0.55;
 }
